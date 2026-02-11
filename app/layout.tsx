@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { TabsProvider } from "@/contexts/TabsContext";
 import { AppShell } from "@/components/layout/AppShell";
 
 const poppins = Poppins({
@@ -30,7 +31,9 @@ export default function RootLayout({
           disableTransitionOnChange={false}
           storageKey="evo-theme"
         >
-          <AppShell>{children}</AppShell>
+          <TabsProvider>
+            <AppShell>{children}</AppShell>
+          </TabsProvider>
         </ThemeProvider>
       </body>
     </html>
