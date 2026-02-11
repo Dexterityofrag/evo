@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: var(--font-poppins);
+}
+
+/* ── Light theme (default) ── */
+/* "Light" = light inner container, dark outer frame */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Inner container (light) */
+  --bg: #F0F5F6;
+  --card-bg: #F6F9FC;
+  --text: #0B1220;
+  --text-muted: #5B6475;
+
+  /* Outer frame (dark — inverted) */
+  --outer-bg: #0D1325;
+  --outer-text: #FFFFFF;
+  --outer-text-muted: #99A1AF;
+  --outer-hover: rgba(255, 255, 255, 0.10);
+
+  /* Shared accents */
+  --accent: #00B7C7;
+  --accent-2: #7CFFE6;
+  --border: rgba(0, 183, 199, 0.28);
+  --shadow-card: 0 10px 28px rgba(0, 183, 199, 0.12), 0 2px 8px rgba(0, 183, 199, 0.08);
+  --shadow-card-hover: 0 14px 36px rgba(0, 183, 199, 0.18), 0 4px 12px rgba(0, 183, 199, 0.12);
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── Dark theme ── */
+/* "Dark" = dark inner container, light outer frame */
+.dark {
+  /* Inner container (dark) */
+  --bg: #0D1325;
+  --card-bg: #121F33;
+  --text: #FFFFFF;
+  --text-muted: #99A1AF;
+
+  /* Outer frame (light — inverted) */
+  --outer-bg: #F0F5F6;
+  --outer-text: #0B1220;
+  --outer-text-muted: #5B6475;
+  --outer-hover: rgba(0, 0, 0, 0.08);
+
+  /* Shared accents */
+  --accent: #00B7C7;
+  --accent-2: #7CFFE6;
+  --border: rgba(0, 183, 199, 0.22);
+  --shadow-card: 0 14px 34px rgba(0, 183, 199, 0.10), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 18px 40px rgba(0, 183, 199, 0.16), 0 4px 14px rgba(0, 0, 0, 0.40);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Base ── */
+body {
+  background-color: var(--outer-bg);
+  color: var(--text);
+  font-family: var(--font-poppins), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Theme transition ── */
+*,
+*::before,
+*::after {
+  transition-property: background-color, border-color, box-shadow, color;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
+
+/* ── Accessibility: Prefers Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Motion CSS Variables (optional, for non-Framer animations) ── */
+:root {
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-moderate: 300ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1);
+  --motion-ease-accelerate: cubic-bezier(0.4, 0.0, 1, 1);
+}
+
+/* ── Micro-interactions: cards ── */
+.evo-card {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.evo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ── Micro-interactions: buttons ── */
+.evo-btn {
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.evo-btn:hover {
+  filter: brightness(1.1);
+}
+
+.evo-btn:active {
+  transform: scale(0.98);
+}
+
+/* ── Micro-interactions: sidebar icons ── */
+.evo-sidebar-icon {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+/* ── Safe area for mobile bottom nav ── */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Subtle scrollbar ── */
+.evo-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.evo-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.evo-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 3px;
+}
+
+.evo-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
