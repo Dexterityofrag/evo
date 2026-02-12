@@ -17,6 +17,7 @@ export interface Tab {
     title: string
     messages: ChatMessage[]
     createdAt: number
+    lastUsedAt: number
 }
 
 export interface TabsState {
@@ -43,6 +44,7 @@ const DEFAULT_TABS: Tab[] = [
         title: "Home",
         messages: [],
         createdAt: 0,
+        lastUsedAt: 0,
     },
 ]
 
@@ -57,8 +59,14 @@ const STORAGE_KEY = "evo-chat-tabs"
 
 function tabsReducer(state: TabsState, action: TabsAction): TabsState {
     switch (action.type) {
-        case "SET_ACTIVE":
-            return { ...state, activeTabId: action.tabId }
+        case "SET_ACTIVE": {
+            const tabs = state.tabs.map((tab) =>
+                tab.id === action.tabId
+                    ? { ...tab, lastUsedAt: Date.now() }
+                    : tab
+            )
+            return { tabs, activeTabId: action.tabId }
+        }
 
         case "ADD_TAB":
             return {
@@ -85,7 +93,11 @@ function tabsReducer(state: TabsState, action: TabsAction): TabsState {
         case "ADD_MESSAGE": {
             const tabs = state.tabs.map((tab) => {
                 if (tab.id !== action.tabId) return tab
-                return { ...tab, messages: [...tab.messages, action.message] }
+                return {
+                    ...tab,
+                    messages: [...tab.messages, action.message],
+                    lastUsedAt: Date.now(),
+                }
             })
             return { ...state, tabs }
         }
@@ -160,12 +172,14 @@ export function TabsProvider({ children }: { children: React.ReactNode }) {
 
     const createTab = React.useCallback(() => {
         const id = `chat-${Date.now()}`
+        const now = Date.now()
         const tab: Tab = {
             id,
             type: "chat",
             title: "New chat",
             messages: [],
-            createdAt: Date.now(),
+            createdAt: now,
+            lastUsedAt: now,
         }
         dispatch({ type: "ADD_TAB", tab })
     }, [])

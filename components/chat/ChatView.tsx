@@ -6,6 +6,8 @@ import { QuickActions } from "./QuickActions"
 import { MessageList } from "./MessageList"
 import { ReportCard } from "./ReportCard"
 import { Composer } from "./Composer"
+import { HistoryFab } from "./HistoryFab"
+import { HistoryPanel } from "./HistoryPanel"
 import { useTabs, type ChatMessage } from "@/contexts/TabsContext"
 
 // ── ChatView ─────────────────────────────────────────────────
@@ -13,7 +15,7 @@ import { useTabs, type ChatMessage } from "@/contexts/TabsContext"
 // via TabsContext. Shows greeting when tab has no messages.
 
 export function ChatView() {
-    const { activeTab, addMessage } = useTabs()
+    const { state, activeTab, addMessage, setActive } = useTabs()
 
     const messages = activeTab.messages
     const isEmpty = messages.length === 0
@@ -21,6 +23,9 @@ export function ChatView() {
     // Track "generating" state locally (UI-only, per render)
     const [generating, setGenerating] = React.useState(false)
     const [showReport, setShowReport] = React.useState(false)
+
+    // History panel state
+    const [historyOpen, setHistoryOpen] = React.useState(false)
 
     // Reset generation state when switching tabs
     React.useEffect(() => {
@@ -78,7 +83,23 @@ export function ChatView() {
     }))
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="relative flex flex-col h-full">
+            {/* ── History FAB + Panel ── */}
+            <HistoryFab
+                isOpen={historyOpen}
+                onToggle={() => setHistoryOpen((v) => !v)}
+            />
+            <HistoryPanel
+                isOpen={historyOpen}
+                onClose={() => setHistoryOpen(false)}
+                tabs={state.tabs}
+                activeTabId={state.activeTabId}
+                onSelectTab={(tabId) => {
+                    setActive(tabId)
+                    setHistoryOpen(false)
+                }}
+            />
+
             {/* ── Scrollable content area ── */}
             <div className="flex-1 flex flex-col min-h-0 overflow-y-auto evo-scroll">
                 {isEmpty ? (
